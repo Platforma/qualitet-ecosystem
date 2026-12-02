@@ -2,14 +2,14 @@
 
 :root {
   color-scheme: dark;
-  --background: #0b0f19;
+  --background: #0f172a;
   --foreground: #f9fafb;
   --sidebar: #111827;
-  --card: #1f2937;
-  --border: #374151;
+  --card: #1e293b;
+  --border: #334155;
   --input: #111827;
-  --input-border: #4b5563;
-  --focus: #3b82f6;
+  --input-border: #334155;
+  --focus: #4f46e5;
   --description: #d1d5db;
   --muted: #9ca3af;
 }

@@ -16,6 +16,7 @@ const links = [
   ["Statystyki", "/admin/companies/stats"],
   ["Outreach", "/admin/outreach"],
   ["Kampanie", "/admin/campaigns"],
+  ["Trendy", "/admin/control-center/trends"],
   ["Import", "/admin/outreach/import"],
 ];
 

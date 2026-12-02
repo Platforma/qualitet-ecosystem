@@ -121,17 +121,17 @@ export default function ProductsPanel() {
 
   return (
     <div className="mt-7 grid gap-8">
-      {message && <p className="rounded-xl bg-slate-100 p-4 text-sm" role="status">{message}</p>}
+      {message && <p className="rounded-xl border border-[var(--portal-line)] bg-[var(--portal-card)] p-4 text-sm" role="status">{message}</p>}
       {data && (
         <>
-          <form className="grid gap-4 rounded-2xl bg-slate-50 p-5 md:grid-cols-3" onSubmit={saveSettings}>
+          <form className="grid gap-4 rounded-2xl border border-[var(--portal-line)] bg-[var(--portal-paper)] p-5 md:grid-cols-3" onSubmit={saveSettings}>
             <label className="grid gap-2 text-sm">Budżet reklamowy (PLN)
               <input className="rounded-lg border border-slate-300 px-3 py-2" name="adBudget" min="0" step="0.01" type="number" defaultValue={data.company.adBudget} required />
             </label>
             <label className="grid gap-2 text-sm">Prowizja partnera (%)
               <input className="rounded-lg border border-slate-300 px-3 py-2" name="commissionDefault" min="0" max="100" step="0.01" type="number" defaultValue={data.company.commissionDefault} required />
             </label>
-            <button className="self-end rounded-xl bg-slate-900 px-4 py-2 text-white disabled:opacity-50" disabled={saving}>Zapisz ustawienia</button>
+            <button className="self-end rounded-xl bg-[var(--portal-green)] px-4 py-2 text-white disabled:opacity-50" disabled={saving}>Zapisz ustawienia</button>
           </form>
 
           <div>
@@ -154,7 +154,7 @@ export default function ProductsPanel() {
                   <option value="PLN">PLN</option><option value="EUR">EUR</option><option value="USD">USD</option>
                 </select>
               </label>
-              <button className="rounded-xl bg-emerald-700 px-4 py-3 font-medium text-white disabled:opacity-50 md:col-span-2" disabled={saving}>
+              <button className="rounded-xl bg-[var(--portal-green)] px-4 py-3 font-medium text-white disabled:opacity-50 md:col-span-2" disabled={saving}>
                 Opublikuj produkt
               </button>
             </form>
@@ -162,7 +162,7 @@ export default function ProductsPanel() {
 
           <div>
             <h3 className="font-semibold">Produkty firmy</h3>
-            {data.products.length === 0 ? <p className="mt-3 text-sm text-slate-600">Nie dodano jeszcze produktów.</p> : (
+            {data.products.length === 0 ? <p className="mt-3 text-sm text-[var(--portal-muted)]">Nie dodano jeszcze produktów.</p> : (
               <ul className="mt-3 divide-y divide-slate-200">
                 {data.products.map((product) => (
                   <li className="flex flex-wrap justify-between gap-2 py-3 text-sm" key={product.id}>
@@ -174,11 +174,11 @@ export default function ProductsPanel() {
             )}
           </div>
           <form className="grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-[1fr_auto]" onSubmit={importCsv}>
-            <label className="grid gap-2 text-sm">Import produktów CSV (maks. 2 MB / 1000 wierszy)
-              <input accept=".csv,text/csv" className="block w-full text-sm" name="file" required type="file" />
-              <span className="text-xs text-slate-500">Kolumny: name, sku, wholesale_price, retail_price, description, currency, partner_commission.</span>
+            <label className="grid gap-2 text-sm">Import produktów CSV/XML (maks. 2 MB / 1000 wierszy)
+              <input accept=".csv,.xml,text/csv,application/xml,text/xml" className="block w-full text-sm" name="file" required type="file" />
+              <span className="text-xs text-[var(--portal-muted)]">Kolumny: name, sku, wholesale_price, retail_price, description, currency, partner_commission.</span>
             </label>
-            <button className="self-end rounded-xl border border-slate-300 px-4 py-2 disabled:opacity-50" disabled={saving}>Importuj CSV</button>
+            <button className="self-end rounded-xl border border-slate-300 px-4 py-2 disabled:opacity-50" disabled={saving}>Importuj plik</button>
           </form>
         </>
       )}

@@ -35,8 +35,8 @@ export default async function LivePage() {
             monitoringiem usług zewnętrznych ani gwarancją dostępności innych
             modułów platformy.
           </p>
-          <dl className="mt-6 border-t border-[#dfe5dc] pt-5">
-            <dt className="text-xs font-semibold uppercase tracking-wide text-[#59665e]">
+          <dl className="mt-6 border-t border-[var(--portal-line)] pt-5">
+            <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--portal-muted)]">
               Wygenerowano
             </dt>
             <dd className="mt-2 text-lg font-bold">

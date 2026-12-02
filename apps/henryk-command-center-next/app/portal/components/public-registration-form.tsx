@@ -85,7 +85,7 @@ export default function PublicRegistrationForm() {
         />
       </label>
       <label>
-        Hasło <span className="font-normal text-[#59665e]">— minimum 12 znaków</span>
+        Hasło <span className="font-normal text-[var(--portal-muted)]">— minimum 12 znaków</span>
         <input
           autoComplete="new-password"
           maxLength={256}
@@ -118,7 +118,7 @@ export default function PublicRegistrationForm() {
       >
         {loading ? "Tworzenie konta…" : "Utwórz konto"}
       </button>
-      <p className="text-xs leading-5 text-[#59665e]">
+      <p className="text-xs leading-5 text-[var(--portal-muted)]">
         Dane są wykorzystywane do utworzenia konta i uwierzytelniania.
       </p>
     </form>

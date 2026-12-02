@@ -141,7 +141,7 @@ export default function PortalShell({ children }: { children: ReactNode }) {
               </span>
               <span>Qualitet Market</span>
             </Link>
-            <p className="mt-2 text-xs text-[#59665e]">
+            <p className="mt-2 text-xs text-[var(--portal-muted)]">
               Marketplace i narzędzia dla rozwijających się firm.
             </p>
           </div>
@@ -163,7 +163,7 @@ export default function PortalShell({ children }: { children: ReactNode }) {
               Strefa administracyjna
             </a>
           </nav>
-          <p className="text-xs text-[#59665e]">Qualitet Market</p>
+          <p className="text-xs text-[var(--portal-muted)]">Qualitet Market</p>
         </div>
       </footer>
     </div>

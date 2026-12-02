@@ -24,6 +24,7 @@ const shortcuts = [
   ["Firmy", "/admin/control-center/companies"],
   ["Produkty", "/admin/control-center/products"],
   ["Partnerzy", "/admin/control-center/partners"],
+  ["Trendy", "/admin/control-center/trends"],
 ];
 
 export default function ControlDashboard() {

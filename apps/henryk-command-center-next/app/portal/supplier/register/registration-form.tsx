@@ -55,40 +55,40 @@ export default function SupplierRegistrationForm() {
     <form className="portal-card mt-8 grid gap-5 md:grid-cols-2" onSubmit={submit}>
       <label className="grid gap-2 text-sm font-medium">
         Nazwa firmy
-        <input className="rounded-xl border border-[#d6ded8] px-4 py-3" name="name" required maxLength={160} />
+        <input className="rounded-xl border border-[var(--portal-line)] px-4 py-3" name="name" required maxLength={160} />
       </label>
       <label className="grid gap-2 text-sm font-medium">
         E-mail firmowy
-        <input className="rounded-xl border border-[#d6ded8] px-4 py-3" name="email" type="email" required maxLength={254} />
+        <input className="rounded-xl border border-[var(--portal-line)] px-4 py-3" name="email" type="email" required maxLength={254} />
       </label>
       <label className="grid gap-2 text-sm font-medium">
         Telefon
-        <input className="rounded-xl border border-[#d6ded8] px-4 py-3" name="phone" type="tel" required maxLength={40} />
+        <input className="rounded-xl border border-[var(--portal-line)] px-4 py-3" name="phone" type="tel" required maxLength={40} />
       </label>
       <label className="grid gap-2 text-sm font-medium">
         Państwo (kod ISO, np. PL)
-        <input className="rounded-xl border border-[#d6ded8] px-4 py-3 uppercase" name="country" required minLength={2} maxLength={2} pattern="[A-Za-z]{2}" />
+        <input className="rounded-xl border border-[var(--portal-line)] px-4 py-3 uppercase" name="country" required minLength={2} maxLength={2} pattern="[A-Za-z]{2}" />
       </label>
       <label className="grid gap-2 text-sm font-medium">
         Typ działalności
-        <select className="rounded-xl border border-[#d6ded8] px-4 py-3" name="type" required defaultValue="">
+        <select className="rounded-xl border border-[var(--portal-line)] px-4 py-3" name="type" required defaultValue="">
           <option disabled value="">Wybierz typ</option>
           {companyTypeLabels.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
       <label className="grid gap-2 text-sm font-medium">
         Strona WWW (HTTPS)
-        <input className="rounded-xl border border-[#d6ded8] px-4 py-3" name="website" type="url" placeholder="https://example.com" />
+        <input className="rounded-xl border border-[var(--portal-line)] px-4 py-3" name="website" type="url" placeholder="https://example.com" />
       </label>
       <label className="grid gap-2 text-sm font-medium md:col-span-2">
         Kategorie (oddziel przecinkami)
-        <input className="rounded-xl border border-[#d6ded8] px-4 py-3" name="categories" placeholder="np. dom, ogród, elektronika" />
+        <input className="rounded-xl border border-[var(--portal-line)] px-4 py-3" name="categories" placeholder="np. dom, ogród, elektronika" />
       </label>
       <label className="grid gap-2 text-sm font-medium md:col-span-2">
         Logo — bezpośredni adres HTTPS do obrazu
-        <input className="rounded-xl border border-[#d6ded8] px-4 py-3" name="logoUrl" type="url" placeholder="https://example.com/logo.png" />
+        <input className="rounded-xl border border-[var(--portal-line)] px-4 py-3" name="logoUrl" type="url" placeholder="https://example.com/logo.png" />
       </label>
-      <label className="flex items-start gap-3 text-sm text-[#59665e] md:col-span-2">
+      <label className="flex items-start gap-3 text-sm text-[var(--portal-muted)] md:col-span-2">
         <input className="mt-1" name="marketingConsent" type="checkbox" />
         Zgadzam się na kontakt e-mail dotyczący współpracy. Zgoda jest dobrowolna i może być wycofana.
       </label>

@@ -22,7 +22,7 @@ export default function PublicRegistrationPage() {
           <PublicRegistrationForm />
           <p className="mt-6 text-sm text-[#59665e]">
             Masz już konto?{" "}
-            <a className="font-bold text-[#176b4b] underline underline-offset-4" href="/login">
+            <a className="font-bold text-[var(--portal-lime)] underline underline-offset-4" href="/login">
               Zaloguj się
             </a>
           </p>
