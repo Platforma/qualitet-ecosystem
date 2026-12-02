@@ -20,7 +20,7 @@ export default function PublicHomePage() {
           <div>
             <p className="portal-eyebrow">Jeden ekosystem. Wiele możliwości.</p>
             <h1 className="portal-hero-title">
-              Twoja firma może rozwijać się <span className="text-[#176b4b]">po swojemu.</span>
+              Twoja firma może rozwijać się <span className="text-[#a5b4fc]">po swojemu.</span>
             </h1>
             <p className="portal-lead">
               Odkrywaj produkty i usługi, nawiązuj współpracę oraz korzystaj z

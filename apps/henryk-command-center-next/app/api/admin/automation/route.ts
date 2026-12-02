@@ -14,6 +14,9 @@ const trackedCollections = [
   { collection: "products", label: "Produkty" },
   { collection: "outreach_campaigns", label: "Kampanie mailingowe" },
   { collection: "stores", label: "Sklepy" },
+  { collection: "payments", label: "Płatności" },
+  { collection: "subscriptions", label: "Subskrypcje" },
+  { collection: "commissions", label: "Prowizje" },
   { collection: "ai_tasks", label: "Zadania AI" },
 ] as const;
 

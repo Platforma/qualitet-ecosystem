@@ -55,7 +55,7 @@ export default function LoginForm() {
         <input
           aria-invalid={Boolean(error)}
           autoComplete="username"
-          className="w-full min-w-0 rounded-lg border border-[#4B5563] bg-[#111827] px-3.5 py-3.5 text-base text-white outline-none placeholder:text-[#9CA3AF] focus:border-[#3B82F6] focus:ring-4 focus:ring-blue-500/20"
+          className="w-full min-w-0 rounded-lg border border-[#334155] bg-[#0F172A] px-3.5 py-3.5 text-base text-white outline-none placeholder:text-[#94A3B8] focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-500/20"
           maxLength={254}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="np. owner@twoja-domena.pl"
@@ -71,7 +71,7 @@ export default function LoginForm() {
         <input
           aria-invalid={Boolean(error)}
           autoComplete="current-password"
-          className="w-full min-w-0 rounded-lg border border-[#4B5563] bg-[#111827] px-3.5 py-3.5 text-base text-white outline-none placeholder:text-[#9CA3AF] focus:border-[#3B82F6] focus:ring-4 focus:ring-blue-500/20"
+          className="w-full min-w-0 rounded-lg border border-[#334155] bg-[#0F172A] px-3.5 py-3.5 text-base text-white outline-none placeholder:text-[#94A3B8] focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-500/20"
           maxLength={256}
           onChange={(event) => setPassword(event.target.value)}
           placeholder="Wpisz hasło do swojego konta"
@@ -90,7 +90,7 @@ export default function LoginForm() {
         </p>
       )}
       <button
-        className="w-full rounded-lg bg-indigo-700 px-4 py-3.5 text-sm font-bold text-white transition hover:bg-indigo-800 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-wait disabled:opacity-60"
+        className="w-full rounded-lg bg-[#4F46E5] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#4338CA] focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] disabled:cursor-wait disabled:opacity-60"
         disabled={loading}
         type="submit"
       >

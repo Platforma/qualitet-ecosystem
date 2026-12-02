@@ -34,7 +34,7 @@ export default async function PublicLoginPage({
           <PublicLoginForm />
           <p className="mt-6 text-sm text-[#59665e]">
             Nie masz konta?{" "}
-            <a className="font-bold text-[#176b4b] underline underline-offset-4" href="/register">
+            <a className="font-bold text-[var(--portal-lime)] underline underline-offset-4" href="/register">
               Zarejestruj się
             </a>
           </p>

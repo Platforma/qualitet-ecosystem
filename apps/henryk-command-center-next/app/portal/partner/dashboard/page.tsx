@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getRequestUser } from "../../../../lib/server/auth";
 import { getCollection } from "../../../../lib/server/database";
+import PartnerPanel from "./partner-panel";
 
 export const metadata = { title: "Panel partnera | Qualitet Market" };
 export const instant = false;
@@ -19,24 +19,15 @@ export default async function PartnerDashboardPage() {
     <section className="portal-container portal-section">
       <p className="portal-eyebrow">Panel partnera</p>
       <h1 className="portal-section-heading">
-        {company ? `Witaj, ${company.name}` : "Witaj w panelu partnera"}
+        {company ? `Witaj, ${company.name}` : `Witaj, ${user.name}`}
       </h1>
-      {company ? (
+      {company && (
         <p className="portal-notice mt-6">
           Status firmy: {company.status ?? "pending"}. Dostępne funkcje zależą od
           weryfikacji firmy i przypisanych uprawnień.
         </p>
-      ) : (
-        <div className="portal-card mt-8">
-          <h2 className="portal-card-title">Brak przypisanej firmy</h2>
-          <p className="portal-card-copy">
-            Uzupełnij profil firmy lub skontaktuj się z administratorem platformy.
-          </p>
-          <Link className="portal-button portal-button-secondary mt-5" href="/portal/partner">
-            Informacje dla partnerów
-          </Link>
-        </div>
       )}
+      <PartnerPanel />
     </section>
   );
 }

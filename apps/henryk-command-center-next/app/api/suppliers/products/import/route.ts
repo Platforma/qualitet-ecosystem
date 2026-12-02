@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "../../../../../lib/server/auth";
 import { parseCsvRows } from "../../../../../lib/server/csv";
+import {
+  detectProductImportFormat,
+  parseXmlProductRows,
+} from "../../../../../lib/server/imports";
 import type { ProductModel } from "../../../../../lib/models/product";
 import { getCollection, writeAuditLog } from "../../../../../lib/server/database";
 
@@ -17,14 +21,16 @@ export async function POST(request: Request) {
 
   const form = await request.formData();
   const file = form.get("file");
-  if (!(file instanceof File) || !file.name.toLowerCase().endsWith(".csv")) {
-    return NextResponse.json({ error: "Wybierz plik CSV." }, { status: 415 });
+  if (!(file instanceof File) || !/\.(csv|xml)$/i.test(file.name)) {
+    return NextResponse.json({ error: "Wybierz plik CSV lub XML." }, { status: 415 });
   }
   if (file.size < 1 || file.size > maxBytes) {
     return NextResponse.json({ error: "Plik musi mieć maksymalnie 2 MB." }, { status: 413 });
   }
-  const rows = parseCsvRows(await file.text());
-  if (rows.length < 2) return NextResponse.json({ error: "CSV nie zawiera produktów." }, { status: 400 });
+  const format = detectProductImportFormat(file.name);
+  const source = await file.text();
+  const rows = format === "xml" ? parseXmlProductRows(source) : parseCsvRows(source);
+  if (rows.length < 2) return NextResponse.json({ error: "Plik nie zawiera produktów." }, { status: 400 });
   if (rows.length - 1 > maxRows) return NextResponse.json({ error: "Maksymalnie 1000 produktów w jednym imporcie." }, { status: 413 });
 
   const [rawHeaders = [], ...dataRows] = rows;

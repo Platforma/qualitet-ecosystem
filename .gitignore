@@ -1,4 +1,3 @@
-
 .env
 .env.*
 !.env.example
@@ -9,3 +8,8 @@ ai_backup_*
 image.png
 ai_przed_cleanup.txt
 ai_backup_*
+
+node_modules/
+.next/
+*.tsbuildinfo
+apps/henryk-command-center-next/next.config.source.ts
