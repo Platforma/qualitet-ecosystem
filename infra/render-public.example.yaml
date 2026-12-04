@@ -1,0 +1,26 @@
+# Manual reference only; reuse existing shop service, do not sync blindly.
+services:
+  - type: web
+    name: qualitet-market
+    runtime: static
+    branch: feature/qualitet-dual-apps
+    autoDeployTrigger: off
+    buildCommand: test -s apps/qualitet-market/index.html
+    staticPublishPath: ./apps/qualitet-market
+  - type: web
+    name: qualitet-shop-builder
+    runtime: node
+    plan: free
+    branch: feature/qualitet-dual-apps
+    rootDir: apps/shop-qualitetmarket
+    autoDeployTrigger: off
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start
+    healthCheckPath: /login
+    envVars:
+      - key: QUALITET_OIDC_ENABLED
+        value: "false"
+      - key: QUALITET_OIDC_ONLY
+        value: "false"
+      - key: PUBLIC_CONTACT_ENABLED
+        value: "false"
