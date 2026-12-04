@@ -87,5 +87,89 @@
         "pkce.code.challenge.method": "S256"
       }
     }
+  ],
+  "authenticationFlows": [
+    {
+      "alias": "qualitet-browser",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "flowAlias": "qualitet-owner-form",
+          "authenticatorFlow": true,
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "qualitet-owner-form",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "flowAlias": "qualitet-second-factor",
+          "authenticatorFlow": true,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "qualitet-second-factor",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-otp-form",
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": true
+        },
+        {
+          "authenticator": "auth-recovery-authn-code-form",
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    }
+  ],
+  "browserFlow": "qualitet-browser",
+  "users": [
+    {
+      "username": "kontakt@qualitet-market.com",
+      "email": "kontakt@qualitet-market.com",
+      "emailVerified": false,
+      "enabled": false,
+      "firstName": "Henryk",
+      "lastName": "Ślusarski",
+      "realmRoles": [
+        "OWNER"
+      ],
+      "requiredActions": [
+        "UPDATE_PASSWORD",
+        "VERIFY_EMAIL",
+        "CONFIGURE_TOTP",
+        "CONFIGURE_RECOVERY_AUTHN_CODES"
+      ]
+    }
   ]
 }
