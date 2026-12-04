@@ -1,31 +1,36 @@
 name: Build
-
 on:
   push:
-    branches:
-      - main
-
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-24.04
-
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [apps/henryk-command-center-next, apps/shop-qualitetmarket, backend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: apps/henryk-command-center-next/package-lock.json
-
-      - name: Install dependencies
-        working-directory: apps/henryk-command-center-next
-        run: npm ci
-
-      - name: Lint
-        working-directory: apps/henryk-command-center-next
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+      - run: npm ci
+      - if: matrix.app != 'backend'
         run: npm run lint
-
-      - name: Build
-        working-directory: apps/henryk-command-center-next
-        run: npm run build
+      - if: matrix.app != 'backend'
+        run: npm run typecheck
+      - run: npm run build
+      - if: matrix.app == 'backend'
+        run: npm test
