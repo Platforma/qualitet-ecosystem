@@ -1,0 +1,47 @@
+# TEMPLATE ONLY. Do not sync until paid resources are explicitly approved.
+services:
+  - type: web
+    name: qualitet-id
+    runtime: docker
+    region: frankfurt
+    plan: standard
+    branch: feature/qualitet-dual-apps
+    autoDeployTrigger: off
+    dockerfilePath: ./infra/qualitet-id/Dockerfile
+    dockerContext: ./infra/qualitet-id
+    healthCheckPath: /realms/qualitet/.well-known/openid-configuration
+    envVars:
+      - key: KC_HOSTNAME
+        value: https://id.qualitet-market.com
+      - key: KC_DB_URL
+        sync: false
+      - key: KC_DB_USERNAME
+        fromDatabase:
+          name: qualitet-id-db
+          property: user
+      - key: KC_DB_PASSWORD
+        fromDatabase:
+          name: qualitet-id-db
+          property: password
+      - key: KC_BOOTSTRAP_ADMIN_USERNAME
+        sync: false
+      - key: KC_BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: HENRYK_CLIENT_SECRET
+        sync: false
+      - key: SHOP_CLIENT_SECRET
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+databases:
+  - name: qualitet-id-db
+    region: frankfurt
+    plan: basic_256mb
+    postgresMajorVersion: "16"
+    ipAllowList: []
