@@ -1,0 +1,32 @@
+name: Henryk full compilation
+on:
+  push:
+    branches: [feature/henryk-platform-modules]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [apps/henryk-command-center-next, apps/shop-qualitetmarket, backend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --include=dev
+        working-directory: ${{ matrix.app }}
+      - run: npm run build
+        working-directory: ${{ matrix.app }}
+      - run: npm run typecheck --if-present
+        working-directory: ${{ matrix.app }}
+  market:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          test -s apps/qualitet-market/index.html
+          find apps/qualitet-market/js -name '*.js' -exec node --check {} \;
