@@ -7,7 +7,9 @@ import { getProjectRoot, resolveProjectFile } from "../../../../lib/server/owner
 import { readJsonBody } from "../../../../lib/server/request";
 
 const execFileAsync = promisify(execFile);
-const ownerCoauthor = "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>";
+const productionBranch = "master";
+let mutationInProgress = false;
+let mutationInProgress = false;
 
 async function runGit(args: string[]) {
   const { stdout } = await execFileAsync("git", args, {
@@ -16,11 +18,11 @@ async function runGit(args: string[]) {
     maxBuffer: 1024 * 1024,
     windowsHide: true,
   });
-  return stdout.trim();
+  return args.includes("-z") ? stdout : stdout.trim();
 }
 
 async function changedFiles() {
-  const output = await runGit(["status", "--porcelain=v1", "-z", "--untracked-files=normal"]);
+  const output = await runGit(["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames"]);
   return output.split("\0").filter(Boolean).map((entry) => ({
     status: entry.slice(0, 2).trim() || "??",
     path: entry.slice(3),
@@ -51,10 +53,10 @@ export async function GET(request: Request) {
       commits,
       dirty: files.length > 0,
     }, { headers: { "Cache-Control": "no-store" } });
-  } catch (error) {
+  } catch {
     return NextResponse.json({
       available: false,
-      error: error instanceof Error ? error.message : "Repozytorium Git jest niedostępne w tym środowisku.",
+      error: "Repozytorium Git jest niedostępne w tym środowisku.",
     }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }
@@ -72,6 +74,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Nieprawidłowa akcja Git." }, { status: 400 });
   }
 
+  if (mutationInProgress) return NextResponse.json({ error: "Inna operacja Git jest w toku." }, { status: 409 });
+  mutationInProgress = true;
+  if (mutationInProgress) return NextResponse.json({ error: "Inna operacja Git jest w toku." }, { status: 409 });
+  mutationInProgress = true;
   try {
     const { action } = parsed.body;
     if (action === "commit") {
@@ -91,18 +97,18 @@ export async function POST(request: Request) {
           return NextResponse.json({ error: `Plik ${path} nie jest zmienionym, dozwolonym plikiem projektu.` }, { status: 400 });
         }
       }
-      await runGit(["add", "--", ...paths]);
-      await runGit(["commit", "-m", `${parsed.body.message.trim()}\n\n${ownerCoauthor}`]);
+      await runGit(["--literal-pathspecs", "add", "--", ...paths]);
+      await runGit(["--literal-pathspecs", "commit", "--only", "-m", parsed.body.message.trim(), "--", ...paths]);
       await writeAuditLog({ actorId: auth.user._id, action: "owner.git.commit", entity: "git", entityId: paths.join(",").slice(0, 500) });
       return NextResponse.json({ success: true, result: "Commit utworzony dla wybranych plików." });
     }
 
     if (action === "push") {
       const branch = await runGit(["branch", "--show-current"]);
-      if (branch !== "main") return NextResponse.json({ error: "Push jest dozwolony wyłącznie z gałęzi main." }, { status: 409 });
-      const result = await runGit(["push", "origin", "main"]);
-      await writeAuditLog({ actorId: auth.user._id, action: "owner.git.push", entity: "git", entityId: "main" });
-      return NextResponse.json({ success: true, result: result || "Push do origin/main zakończony." });
+      if (branch !== productionBranch) return NextResponse.json({ error: "Push jest dozwolony wyłącznie z gałęzi master." }, { status: 409 });
+      const result = await runGit(["push", "origin", productionBranch]);
+      await writeAuditLog({ actorId: auth.user._id, action: "owner.git.push", entity: "git", entityId: productionBranch });
+      return NextResponse.json({ success: true, result: result || "Push do origin/master zakończony." });
     }
 
     if (action === "pull") {
@@ -110,9 +116,9 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Najpierw zapisz lub odrzuć lokalne zmiany. Pull wymaga czystego worktree." }, { status: 409 });
       }
       const branch = await runGit(["branch", "--show-current"]);
-      if (branch !== "main") return NextResponse.json({ error: "Pull jest dozwolony wyłącznie na gałęzi main." }, { status: 409 });
-      const result = await runGit(["pull", "--ff-only", "origin", "main"]);
-      await writeAuditLog({ actorId: auth.user._id, action: "owner.git.pull", entity: "git", entityId: "main" });
+      if (branch !== productionBranch) return NextResponse.json({ error: "Pull jest dozwolony wyłącznie na gałęzi master." }, { status: 409 });
+      const result = await runGit(["pull", "--ff-only", "origin", productionBranch]);
+      await writeAuditLog({ actorId: auth.user._id, action: "owner.git.pull", entity: "git", entityId: productionBranch });
       return NextResponse.json({ success: true, result: result || "Fast-forward pull zakończony." });
     }
 
@@ -124,19 +130,27 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Rollback wymaga czystego worktree; najpierw obsłuż lokalne zmiany." }, { status: 409 });
       }
       const branch = await runGit(["branch", "--show-current"]);
-      if (branch !== "main") return NextResponse.json({ error: "Rollback jest dozwolony wyłącznie na gałęzi main." }, { status: 409 });
+      if (branch !== productionBranch) return NextResponse.json({ error: "Rollback jest dozwolony wyłącznie na gałęzi master." }, { status: 409 });
       const hash = await runGit(["show", "-s", "--format=%H", parsed.body.hash]);
       await runGit(["merge-base", "--is-ancestor", hash, "HEAD"]);
-      const result = await runGit(["revert", "--no-edit", hash]);
+      let result: string;
+      try {
+        result = await runGit(["revert", "--no-edit", hash]);
+      } catch (error) {
+        await runGit(["revert", "--abort"]).catch(() => undefined);
+        throw error;
+      }
       await writeAuditLog({ actorId: auth.user._id, action: "owner.git.revert", entity: "git", entityId: hash });
       return NextResponse.json({ success: true, result: result || `Commit ${hash.slice(0, 7)} został odwrócony nowym commitem.` });
     }
 
     return NextResponse.json({ error: "Nieznana akcja Git." }, { status: 400 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Operacja Git nie powiodła się." },
+      { error: "Operacja Git nie powiodła się. Sprawdź stan repozytorium." },
       { status: 500 },
     );
+  } finally {
+    mutationInProgress = false;
   }
 }

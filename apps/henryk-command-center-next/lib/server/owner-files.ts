@@ -49,6 +49,7 @@ export async function resolveProjectFile(input: string) {
     normalized.startsWith("/") ||
     /^[a-z]:/i.test(normalized) ||
     parts.some((part) => !part || part === "." || part === "..") ||
+    parts.some((part) => ignoredDirectories.has(part.toLowerCase())) ||
     isSensitivePath(normalized) ||
     !isTextFile(normalized)
   ) {
@@ -63,6 +64,8 @@ export async function resolveProjectFile(input: string) {
     if (!resolved.startsWith(`${root}${sep}`) || !details.isFile() || details.size > maximumFileBytes) {
       return null;
     }
+    const resolvedRelative = relative(root, resolved).split(sep).join("/");
+    if (resolvedRelative !== normalized || isSensitivePath(resolvedRelative) || resolvedRelative.split("/").some((part) => ignoredDirectories.has(part.toLowerCase()))) return null;
     return { absolutePath: resolved, relativePath: normalized, size: details.size };
   } catch {
     return null;
@@ -115,7 +118,7 @@ export async function readProjectTextFile(path: string) {
 
 export async function writeProjectTextFile(path: string, content: string) {
   const file = await resolveProjectFile(path);
-  if (!file || content.length > maximumFileBytes || content.includes("\0")) return false;
+  if (!file || Buffer.byteLength(content, "utf8") > maximumFileBytes || content.includes("\0")) return false;
   await writeFile(file.absolutePath, content, "utf8");
   return true;
 }
