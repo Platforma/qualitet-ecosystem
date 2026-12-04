@@ -1,0 +1,3 @@
+# Public API
+
+PUBLIC_STORE_ID: ID zweryfikowanego aktywnego sklepu o domenie shop-qualitetmarket.org. MONGODB_URI i MONGODB_DATABASE: istniejąca baza sklepu. Nie ustawiać PUBLIC_CONTACT_ENABLED=true przed wdrożeniem trwałego rate limit, ochrony antybotowej, polityki prywatności i retencji. Zapytania trafiają do contact_inquiries, nie do leads; wymagany chroniony widok CRM lub kontrolowany import. Brak automatycznej wysyłki maili. Koszyk w pamięci sesji strony, bez checkoutu. Katalog limit 100, PLN. Profil firmowy API, statyczny portal ma awaryjny tekst do synchronizacji. Przed wdrożeniem sprawdzić CORS, izolację sklepów, ceny, błędy DB, formularze i build. Nie zmieniano konfiguracji produkcyjnej.

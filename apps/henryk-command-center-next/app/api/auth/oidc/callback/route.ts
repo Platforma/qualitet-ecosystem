@@ -1,0 +1,8 @@
+import { NextRequest,NextResponse } from "next/server";
+import { redeem,oidcConfig } from "../../../../../lib/server/owner-oidc";
+import { createSessionToken,getSessionCollection,sessionCookieName,sessionDurationMs } from "../../../../../lib/server/auth";
+import { getCollection } from "../../../../../lib/server/database";
+import { randomUUID } from "node:crypto";
+export async function GET(req:NextRequest){
+ try{const c=oidcConfig();const f=JSON.parse(req.cookies.get("qualitet_oidc")?.value||"null");const code=req.nextUrl.searchParams.get("code");if(!f||!code||req.nextUrl.searchParams.get("state")!==f.state)throw Error();await redeem(code,f.verifier,f.nonce);const user=await (await getCollection("users")).findOne({email:"kontakt@qualitet-market.com",role:"owner",status:"active"});if(!user)throw Error();const sid=randomUUID(),now=new Date();await (await getSessionCollection()).insertOne({sessionId:sid,userId:String(user._id),role:"owner",createdAt:now,expiresAt:new Date(now.getTime()+sessionDurationMs)});const r=NextResponse.redirect(new URL("/",c.redirectUri));r.cookies.set(sessionCookieName,createSessionToken(String(user._id),sid,"owner"),{httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:sessionDurationMs/1000});r.cookies.set("qualitet_oidc","",{path:"/api/auth/oidc",maxAge:0,secure:true,httpOnly:true});r.headers.set("Cache-Control","no-store");return r;}catch{const r=NextResponse.json({error:"Logowanie SSO nieudane"},{status:401,headers:{"Cache-Control":"no-store"}});r.cookies.set("qualitet_oidc","",{path:"/api/auth/oidc",maxAge:0,secure:true,httpOnly:true});return r;}
+}

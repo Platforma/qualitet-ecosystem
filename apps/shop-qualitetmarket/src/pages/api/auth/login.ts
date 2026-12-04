@@ -29,6 +29,7 @@ export default async function loginHandler(
     return response.status(403).json({ error: "Nieprawidłowe źródło żądania." });
   }
 
+  if(process.env.QUALITET_OIDC_ONLY==="true")return response.status(403).json({error:"Użyj QUALITET ID."});
   const body: unknown = request.body;
   if (
     !isRecord(body) ||

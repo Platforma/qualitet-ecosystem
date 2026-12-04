@@ -11,6 +11,8 @@ import {
 import { getCollection, writeAuditLog } from "../../../../lib/server/database";
 import { readJsonBody } from "../../../../lib/server/request";
 
+import { canonicalOwnerEmail, verifyOwnerMfa } from "../../../../lib/server/owner-mfa";
+
 const failedLoginLimit = 5;
 const lockoutMs = 15 * 60 * 1000;
 
@@ -88,7 +90,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const email = normalizeEmail(body.email);
+  const email = canonicalOwnerEmail(normalizeEmail(body.email), normalizeEmail(process.env.OWNER_EMAIL ?? ""));
   if (
     email.length > 254 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
@@ -111,7 +113,7 @@ export async function POST(request: Request) {
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "unknown";
   const attemptKey = createHash("sha256")
-    .update(`${email}:${clientIp}`)
+    .update(configuredOwner ? `owner:${email}` : `${email}:${clientIp}`)
     .digest("hex");
 
   try {
@@ -140,6 +142,7 @@ export async function POST(request: Request) {
         { status: 401, headers: { "Cache-Control": "no-store" } },
       );
     }
+    if (process.env.QUALITET_OIDC_ONLY === "true" && (configuredOwner || user?.role === "owner")) return NextResponse.json({error:"Użyj QUALITET ID."},{status:403});
     const passwordHash =
       configuredOwner && ownerPasswordHash.startsWith("scrypt$")
         ? ownerPasswordHash
@@ -157,6 +160,12 @@ export async function POST(request: Request) {
         { error: "Nieprawidłowy e-mail lub hasło." },
         { status: 401, headers: { "Cache-Control": "no-store" } },
       );
+    }
+    if ((configuredOwner || user?.role === "owner") && process.env.OWNER_MFA_REQUIRED === "true") {
+      if (!(await verifyOwnerMfa("otp" in body ? body.otp : undefined, email))) {
+        await recordFailedAttempt(attemptKey);
+        return NextResponse.json({ error: "Nieprawidłowy kod uwierzytelniający." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+      }
     }
     await attempts.deleteOne({ key: attemptKey });
 
