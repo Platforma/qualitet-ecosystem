@@ -1,38 +1,38 @@
-﻿name: Deploy
-
+name: Deploy
 on:
-  push:
-    branches:
-      - main
-
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+    branches: [master]
+permissions:
+  contents: read
+concurrency:
+  group: render-production
+  cancel-in-progress: false
 jobs:
   deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'master' && github.event.workflow_run.head_repository.full_name == github.repository && vars.RENDER_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
-
+    environment: production
     steps:
-
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Validate Render Secret
+      - name: Deploy tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICE_IDS: ${{ vars.RENDER_SERVICE_IDS }}
         run: |
-          if [ -z "${{ secrets.RENDER_DEPLOY_HOOK_URL }}" ]; then
-            echo "ERROR: Missing RENDER_DEPLOY_HOOK_URL"
-            exit 1
-          fi
-
-      - name: Trigger Render Deploy
-        run: |
-          STATUS=$(curl \
-            --silent \
-            --output /dev/null \
-            --write-out "%{http_code}" \
-            -X POST \
-            "${{ secrets.RENDER_DEPLOY_HOOK_URL }}")
-
-          if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
-            echo "Deploy failed. HTTP $STATUS"
-            exit 1
-          fi
-
-          echo "Deploy triggered successfully"
+          set -euo pipefail
+          test -n "$RENDER_API_KEY"
+          read -ra ids <<< "$SERVICE_IDS"
+          test "${#ids[@]}" -eq 3
+          for id in "${ids[@]}"; do
+            [[ "$id" =~ ^srv-[a-zA-Z0-9]+$ ]]
+            service=$(curl --fail --silent --show-error --max-time 30 -H "Authorization: Bearer $RENDER_API_KEY" "https://api.render.com/v1/services/$id")
+            jq -e --arg repo "https://github.com/$GITHUB_REPOSITORY" '.branch == "master" and .repo == $repo and .autoDeployTrigger == "off"' <<< "$service" >/dev/null
+          done
+          for id in "${ids[@]}"; do
+            current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')
+            test "$current" = "$TESTED_SHA"
+            curl --fail --silent --show-error --max-time 60 --output /dev/null -H "Authorization: Bearer $RENDER_API_KEY" -H "Content-Type: application/json" -d "$(jq -nc --arg sha "$TESTED_SHA" '{commitId:$sha}')" "https://api.render.com/v1/services/$id/deploys"
+          done
