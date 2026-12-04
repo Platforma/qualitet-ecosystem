@@ -9,6 +9,7 @@ import { readJsonBody } from "../../../../lib/server/request";
 const execFileAsync = promisify(execFile);
 const productionBranch = "master";
 let mutationInProgress = false;
+let mutationInProgress = false;
 
 async function runGit(args: string[]) {
   const { stdout } = await execFileAsync("git", args, {
@@ -75,6 +76,8 @@ export async function POST(request: Request) {
 
   if (mutationInProgress) return NextResponse.json({ error: "Inna operacja Git jest w toku." }, { status: 409 });
   mutationInProgress = true;
+  if (mutationInProgress) return NextResponse.json({ error: "Inna operacja Git jest w toku." }, { status: 409 });
+  mutationInProgress = true;
   try {
     const { action } = parsed.body;
     if (action === "commit") {
@@ -130,7 +133,13 @@ export async function POST(request: Request) {
       if (branch !== productionBranch) return NextResponse.json({ error: "Rollback jest dozwolony wyłącznie na gałęzi master." }, { status: 409 });
       const hash = await runGit(["show", "-s", "--format=%H", parsed.body.hash]);
       await runGit(["merge-base", "--is-ancestor", hash, "HEAD"]);
-      const result = await runGit(["revert", "--no-edit", hash]);
+      let result: string;
+      try {
+        result = await runGit(["revert", "--no-edit", hash]);
+      } catch (error) {
+        await runGit(["revert", "--abort"]).catch(() => undefined);
+        throw error;
+      }
       await writeAuditLog({ actorId: auth.user._id, action: "owner.git.revert", entity: "git", entityId: hash });
       return NextResponse.json({ success: true, result: result || `Commit ${hash.slice(0, 7)} został odwrócony nowym commitem.` });
     }
