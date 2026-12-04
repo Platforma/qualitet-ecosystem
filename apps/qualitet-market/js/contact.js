@@ -1,0 +1,4 @@
+const company=document.getElementById("company-profile");
+fetch("https://shop-qualitetmarket.org/api/public/company").then(r=>{if(!r.ok)throw Error();return r.json();}).then(p=>{if(company){company.textContent=[p.name,p.address,"NIP: "+p.nip+" · REGON: "+p.regon].join(" | ");}}).catch(()=>{});
+const form=document.getElementById("contact-form");
+if(form)form.addEventListener("submit",async e=>{e.preventDefault();const status=document.getElementById("contact-status");const button=form.querySelector("button");button.disabled=true;try{const r=await fetch("https://shop-qualitetmarket.org/api/public/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(form)))});if(!r.ok)throw Error();status.textContent="Zapisano zgłoszenie.";form.reset();}catch{status.textContent="Nie udało się wysłać zgłoszenia. Skontaktuj się telefonicznie.";}finally{button.disabled=false;}});
