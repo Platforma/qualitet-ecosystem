@@ -17,7 +17,7 @@ export default function CompanyHome() {
       <section style={{background:"#14263c",color:"white",padding:"40px 24px",borderRadius:20,margin:"24px 0"}}>
         <h1>Witaj w Qualitet Shop</h1><p>Sklep internetowy QualitetMarket. Przeglądaj dostępne produkty.</p><a style={{color:"#b7f4df"}} href="https://qualitet-market.com/">Portal firmowy</a>
       </section>
-      <PublicCatalog />
+      <section><h2>Marketplace — firmy, reklamy i kategorie</h2><Link href="/marketplace">Przejdź do strefy marketplace</Link></section><PublicCatalog />
       <section><h2>Kontakt i dane sprzedawcy</h2>{company?<><p>{company.name}</p><p>{company.address}</p><p>NIP: {company.nip} · REGON: {company.regon}</p><a href={"tel:"+company.phone}>{company.phone}</a></>:<p>Dane firmowe: <a href="https://qualitet-market.com/#kontakt">portal firmowy</a></p>}<form onSubmit={submit}><p>Podaj dane wyłącznie w celu odpowiedzi na zapytanie. Nie wpisuj danych wrażliwych.</p><p><label>Imię lub firma <input name="name" required maxLength={150}/></label></p><p><label>E-mail <input name="email" type="email" required maxLength={254}/></label></p><p><label>Wiadomość <textarea name="message" required maxLength={2000}/></label></p><input name="website" hidden tabIndex={-1} autoComplete="off"/><button disabled={busy}>Wyślij zapytanie</button><p role="status">{status}</p></form></section>
     </main>
   );
