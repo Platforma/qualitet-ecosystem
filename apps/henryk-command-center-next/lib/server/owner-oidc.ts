@@ -6,7 +6,7 @@ export function oidcConfig() {
  const clientSecret=process.env.QUALITET_OIDC_CLIENT_SECRET;
  const redirectUri=process.env.QUALITET_OIDC_REDIRECT_URI;
  const subject=process.env.QUALITET_OIDC_OWNER_SUB;
- if(!issuer||!clientId||!clientSecret||!redirectUri||!subject||!issuer.startsWith("https://")||!redirectUri.startsWith("https://"))throw Error("OIDC not configured");
+ if(process.env.QUALITET_OIDC_ENABLED!=="true"||!issuer||!clientId||!clientSecret||!redirectUri||!subject||!issuer.startsWith("https://")||!redirectUri.startsWith("https://"))throw Error("OIDC not configured");
  return {issuer,clientId,clientSecret,redirectUri,subject};
 }
 export function newFlow(){
@@ -39,6 +39,6 @@ export async function redeem(code:string,verifier:string,nonce:string){
  if(!key||!verify("RSA-SHA256",Buffer.from(h+"."+p),createPublicKey({key,format:"jwk"}),Buffer.from(s,"base64url")))throw Error("Invalid signature");
  const claims=JSON.parse(Buffer.from(p,"base64url").toString());
  const now=Math.floor(Date.now()/1000);
- if(claims.iss!==c.issuer||claims.sub!==c.subject||claims.aud!==c.clientId||claims.nonce!==nonce||typeof claims.exp!=="number"||claims.exp<=now||typeof claims.iat!=="number"||claims.iat>now+60||claims.iat<now-600||claims.email_verified!==true||claims.email!=="kontakt@qualitet-market.com")throw Error("Invalid owner claims");
+ if(claims.iss!==c.issuer||claims.sub!==c.subject||!(claims.aud===c.clientId||(Array.isArray(claims.aud)&&claims.aud.length===1&&claims.aud[0]===c.clientId))||claims.nonce!==nonce||typeof claims.exp!=="number"||claims.exp<=now||typeof claims.iat!=="number"||claims.iat>now+60||claims.iat<now-600||(claims.azp!==undefined&&claims.azp!==c.clientId)||claims.email_verified!==true||claims.email!=="kontakt@qualitet-market.com")throw Error("Invalid owner claims");
  return claims;
 }
