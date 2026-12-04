@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -16,7 +17,7 @@ export default function LoginForm() {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, otp }),
       });
       const result: unknown = await response.json();
       if (!response.ok) {
@@ -80,6 +81,7 @@ export default function LoginForm() {
           value={password}
         />
       </label>
+      <label className="block text-white">Kod 2FA (jeśli wymagany)<input className="block w-full rounded-lg border p-3 text-white bg-[#0F172A]" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={event => setOtp(event.target.value)} /></label>
       {error && (
         <p
           className="whitespace-pre-line wrap-break-word rounded-lg border border-rose-300 bg-rose-50 px-4 py-3.5 text-sm font-medium leading-6 text-rose-900"
