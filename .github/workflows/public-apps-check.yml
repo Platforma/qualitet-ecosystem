@@ -1,0 +1,33 @@
+name: Public apps check (no deploy)
+on:
+  push:
+    branches: [feature/qualitet-dual-apps]
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          test -s apps/qualitet-market/index.html
+          test -s apps/qualitet-market/css/style.css
+          node --check apps/qualitet-market/js/catalog.js
+          node --check apps/qualitet-market/js/contact.js
+  shop:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/shop-qualitetmarket
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/shop-qualitetmarket/package-lock.json
+      - run: npm ci --include=dev
+      - run: npm run build
+      - run: npm run typecheck
