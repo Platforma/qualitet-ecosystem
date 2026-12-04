@@ -142,6 +142,7 @@ export async function POST(request: Request) {
         { status: 401, headers: { "Cache-Control": "no-store" } },
       );
     }
+    if (process.env.QUALITET_OIDC_ONLY === "true" && (configuredOwner || user?.role === "owner")) return NextResponse.json({error:"Użyj QUALITET ID."},{status:403});
     const passwordHash =
       configuredOwner && ownerPasswordHash.startsWith("scrypt$")
         ? ownerPasswordHash
