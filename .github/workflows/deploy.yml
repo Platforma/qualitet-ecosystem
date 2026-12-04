@@ -26,6 +26,7 @@ jobs:
           test -n "$RENDER_API_KEY"
           read -ra ids <<< "$SERVICE_IDS"
           test "${#ids[@]}" -eq 3
+          test "$(printf '%s\n' "${ids[@]}" | sort -u | wc -l)" -eq 3
           for id in "${ids[@]}"; do
             [[ "$id" =~ ^srv-[a-zA-Z0-9]+$ ]]
             service=$(curl --fail --silent --show-error --max-time 30 -H "Authorization: Bearer $RENDER_API_KEY" "https://api.render.com/v1/services/$id")
