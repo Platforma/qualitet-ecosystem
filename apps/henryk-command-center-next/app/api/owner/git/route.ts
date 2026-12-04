@@ -8,6 +8,7 @@ import { readJsonBody } from "../../../../lib/server/request";
 
 const execFileAsync = promisify(execFile);
 const productionBranch = "master";
+let mutationInProgress = false;
 
 async function runGit(args: string[]) {
   const { stdout } = await execFileAsync("git", args, {
@@ -51,10 +52,10 @@ export async function GET(request: Request) {
       commits,
       dirty: files.length > 0,
     }, { headers: { "Cache-Control": "no-store" } });
-  } catch (error) {
+  } catch {
     return NextResponse.json({
       available: false,
-      error: error instanceof Error ? error.message : "Repozytorium Git jest niedostępne w tym środowisku.",
+      error: "Repozytorium Git jest niedostępne w tym środowisku.",
     }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }
@@ -72,6 +73,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Nieprawidłowa akcja Git." }, { status: 400 });
   }
 
+  if (mutationInProgress) return NextResponse.json({ error: "Inna operacja Git jest w toku." }, { status: 409 });
+  mutationInProgress = true;
   try {
     const { action } = parsed.body;
     if (action === "commit") {
@@ -133,10 +136,12 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ error: "Nieznana akcja Git." }, { status: 400 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Operacja Git nie powiodła się." },
+      { error: "Operacja Git nie powiodła się. Sprawdź stan repozytorium." },
       { status: 500 },
     );
+  } finally {
+    mutationInProgress = false;
   }
 }
