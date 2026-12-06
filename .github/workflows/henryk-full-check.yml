@@ -19,15 +19,48 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Test ExcelJS security override candidate
+        if: matrix.app == 'apps/henryk-command-center-next'
+        working-directory: ${{ matrix.app }}
+        run: |
+          npm pkg set 'overrides.exceljs.archiver=^8.0.0' 'overrides.exceljs.uuid=^11.1.1'
+          npm install --package-lock-only --ignore-scripts
+          git diff -- package.json package-lock.json
       - run: npm ci --include=dev
         working-directory: ${{ matrix.app }}
       - if: matrix.app != 'backend'
         run: npm run lint
         working-directory: ${{ matrix.app }}
+      - name: ExcelJS compatibility smoke test
+        if: matrix.app == 'apps/henryk-command-center-next'
+        working-directory: ${{ matrix.app }}
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const ExcelJS = require('exceljs');
+          const assert = require('node:assert/strict');
+          const { PassThrough } = require('node:stream');
+          (async () => {
+            const book = new ExcelJS.Workbook();
+            book.addWorksheet('Test').addRow(['QUALITET', 42]);
+            const buffer = await book.xlsx.writeBuffer();
+            const read = new ExcelJS.Workbook();
+            await read.xlsx.load(buffer);
+            assert.equal(read.getWorksheet('Test').getCell('B1').value, 42);
+            const stream = new PassThrough();
+            const chunks = [];
+            stream.on('data', chunk => chunks.push(chunk));
+            const writer = new ExcelJS.stream.xlsx.WorkbookWriter({stream});
+            writer.addWorksheet('Stream').addRow(['HENRYK', 7]).commit();
+            await writer.commit();
+            const streamed = new ExcelJS.Workbook();
+            await streamed.xlsx.load(Buffer.concat(chunks));
+            assert.equal(streamed.getWorksheet('Stream').getCell('B1').value, 7);
+          })().catch(e => { console.error(e); process.exitCode = 1; });
+          NODE
       - run: npm run build
         working-directory: ${{ matrix.app }}
       - if: always()
-        run: npm audit --audit-level=critical
+        run: npm audit --audit-level=low
         working-directory: ${{ matrix.app }}
       - if: always()
         run: npm run typecheck --if-present
