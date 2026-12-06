@@ -1,5 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { GetServerSideProps } from "next";
+import Head from "next/head";
+import Image from "next/image";
+import Link from "next/link";
 
 type LoginPageProps = { next: string; verifyToken: string };
 type LoginResponse = {
@@ -145,15 +148,16 @@ export default function ShopLoginPage({ next, verifyToken }: LoginPageProps) {
 
   return (
     <main className="shop-login-page">
-      <section className="shop-login-card">
+      <Head><title>QUALITET ONE | Logowanie</title></Head>
+      <section className="shop-login-card qualitet-login">
         <div className="shop-brand">
-          <span aria-hidden="true" className="shop-brand-mark">Q</span>
+          <Image src="/qualitet-one.svg" alt="Pieczęć Q.M" width={76} height={76} priority />
           <span>
             <strong>QUALITET</strong>
-            <small>SHOP BUILDER</small>
+            <small>ONE · SHOP</small>
           </span>
         </div>
-        <h1>{mode === "login" ? "Logowanie Shop" : "Konto firmowe"}</h1>
+        <h1>{mode === "login" ? "Witaj w QUALITET" : "Konto firmowe"}</h1>
         <p>
           {mode === "login"
             ? "Zaloguj się do panelu zarządzania sklepem."
@@ -199,7 +203,7 @@ export default function ShopLoginPage({ next, verifyToken }: LoginPageProps) {
             {busy
               ? "Chwila…"
               : mode === "login"
-                ? "Zaloguj do Shop"
+                ? "Zaloguj się"
                 : "Utwórz konto firmy"}
           </button>
         </form>
@@ -225,7 +229,13 @@ export default function ShopLoginPage({ next, verifyToken }: LoginPageProps) {
         >
           {mode === "login" ? "Załóż konto firmy" : "Mam już konto"}
         </button>
+        <footer className="qualitet-login-footer"><p>Coś się kończy, coś się zaczyna.</p><Link href="/">Wróć do sklepu</Link> · <a href="mailto:kontakt@qualitet-market.com">Kontakt</a></footer>
       </section>
+      <style jsx>{`
+        .shop-login-page{background:radial-gradient(ellipse at top,#304365,#101b32 65%);min-height:100vh;padding:24px;display:grid;place-items:center}
+        .qualitet-login{width:min(100%,460px);background:#14243c;color:#f8fafc;border:1px solid #b68b42;border-radius:24px;padding:clamp(20px,5vw,36px);box-shadow:0 20px 70px #0006}
+        .qualitet-login :global(.shop-brand){color:#f4d17c;display:flex;align-items:center;gap:14px}.qualitet-login :global(.shop-brand small){color:#eac66a}.qualitet-login :global(p){color:#dbe4f2}.qualitet-login :global(input){background:#f8fafc;color:#101b32;border:1px solid #aebbd0;border-radius:10px}.qualitet-login :global(.field){color:#f8fafc}.qualitet-login :global(.button-primary){background:#eac66a;color:#101b32;border-color:#eac66a}.qualitet-login :global(.button-secondary){background:transparent;color:#f4d17c;border:1px solid #b68b42}.qualitet-login :global(.notice){color:#101b32;background:#f8fafc}.qualitet-login-footer{margin-top:24px;border-top:1px solid #b68b4266;padding-top:12px;text-align:center;font-size:14px}.qualitet-login-footer :global(a){color:#f4d17c}
+      `}</style>
     </main>
   );
 }
