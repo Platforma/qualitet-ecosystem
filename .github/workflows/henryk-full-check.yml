@@ -19,12 +19,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Resolve compatible security updates (candidate only)
-        if: matrix.app != 'backend'
-        working-directory: ${{ matrix.app }}
-        run: |
-          npm audit fix --package-lock-only --ignore-scripts --audit-level=critical || test "$?" -eq 1
-          git diff -- package.json package-lock.json
       - run: npm ci --include=dev
         working-directory: ${{ matrix.app }}
       - if: matrix.app != 'backend'
