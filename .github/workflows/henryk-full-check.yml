@@ -26,9 +26,9 @@ jobs:
         working-directory: ${{ matrix.app }}
       - run: npm run build
         working-directory: ${{ matrix.app }}
-      - run: npm audit --audit-level=critical
+      - if: always()
+        run: npm audit --audit-level=critical
         working-directory: ${{ matrix.app }}
-        continue-on-error: true
       - run: npm run typecheck --if-present
         working-directory: ${{ matrix.app }}
   market:
