@@ -23,8 +23,9 @@ jobs:
         if: matrix.app == 'apps/henryk-command-center-next'
         working-directory: ${{ matrix.app }}
         run: |
-          npm pkg set 'overrides.exceljs.archiver=^8.0.0' 'overrides.exceljs.uuid=^11.1.1'
+          npm pkg set 'overrides.exceljs.archiver=7.0.1' 'overrides.exceljs.uuid=^11.1.1' 'overrides.archiver-utils.glob=^14.0.6'
           npm install --package-lock-only --ignore-scripts
+          npm audit fix --package-lock-only --ignore-scripts || test "$?" -eq 1
           git diff -- package.json package-lock.json
       - run: npm ci --include=dev
         working-directory: ${{ matrix.app }}
@@ -63,7 +64,9 @@ jobs:
         run: npm audit --audit-level=low
         working-directory: ${{ matrix.app }}
       - if: always()
-        run: npm run typecheck --if-present
+        run: |
+          if [ "${{ matrix.app }}" = 'apps/henryk-command-center-next' ]; then npx --no-install next typegen; fi
+          npm run typecheck --if-present
         working-directory: ${{ matrix.app }}
   market:
     runs-on: ubuntu-latest
