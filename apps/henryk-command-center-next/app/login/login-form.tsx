@@ -82,7 +82,7 @@ export default function LoginForm() {
         />
       </label>
       <label className="block text-white">Kod 2FA (jeśli wymagany)<input className="block w-full rounded-lg border p-3 text-white bg-[#0F172A]" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={event => setOtp(event.target.value)} /></label>
-      <a href="/api/auth/oidc/start" className="block text-white underline">Zaloguj przez QUALITET ID</a>
+      <button type="button" onClick={() => window.location.assign("/api/auth/oidc/start")} className="block text-white underline">Zaloguj przez QUALITET ID</button>
       {error && (
         <p
           className="whitespace-pre-line wrap-break-word rounded-lg border border-rose-300 bg-rose-50 px-4 py-3.5 text-sm font-medium leading-6 text-rose-900"
