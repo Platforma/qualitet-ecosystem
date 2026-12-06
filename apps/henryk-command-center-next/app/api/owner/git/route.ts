@@ -9,7 +9,6 @@ import { readJsonBody } from "../../../../lib/server/request";
 const execFileAsync = promisify(execFile);
 const productionBranch = "master";
 let mutationInProgress = false;
-let mutationInProgress = false;
 
 async function runGit(args: string[]) {
   const { stdout } = await execFileAsync("git", args, {
@@ -74,8 +73,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Nieprawidłowa akcja Git." }, { status: 400 });
   }
 
-  if (mutationInProgress) return NextResponse.json({ error: "Inna operacja Git jest w toku." }, { status: 409 });
-  mutationInProgress = true;
   if (mutationInProgress) return NextResponse.json({ error: "Inna operacja Git jest w toku." }, { status: 409 });
   mutationInProgress = true;
   try {
