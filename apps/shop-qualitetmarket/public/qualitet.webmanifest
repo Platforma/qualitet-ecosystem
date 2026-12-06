@@ -1,0 +1,17 @@
+{
+  "name": "QUALITET SHOP",
+  "short_name": "QUALITET",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101b32",
+  "theme_color": "#101b32",
+  "icons": [
+    {
+      "src": "/qualitet-one.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
