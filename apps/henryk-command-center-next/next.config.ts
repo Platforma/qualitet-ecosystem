@@ -5,7 +5,8 @@ import type { NextConfig } from "next";
 loadEnvConfig(resolve(process.cwd(), "../.."));
 
 const nextConfig: NextConfig = {
-  cacheComponents: false,
+  cacheComponents: true,
+  partialPrefetching: true,
   experimental: {
     agentUpgrade: "security",
   },
