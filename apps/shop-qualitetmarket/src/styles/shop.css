@@ -462,3 +462,18 @@ a {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+.storefront-ads {
+  margin: 24px 0;
+  padding: 18px;
+  border: 1px solid #d5dce3;
+  border-radius: 12px;
+}
+.storefront-ads video {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 16 / 9;
+  background: #14263c;
+}
+.storefront-ads button { margin-top: 12px; }
