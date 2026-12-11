@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { hashPassword } from "../../../../lib/server/auth";
 import { getCollection } from "../../../../lib/server/database";
 import { readJsonBody } from "../../../../lib/server/request";
+import { accountTypes } from "../../../../lib/models/user";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -80,7 +81,13 @@ export async function POST(request: Request) {
 
   const name = body.name.trim();
   const email = body.email.trim().toLowerCase();
+  const requestedAccountTypes = body.accountTypes === undefined ? ["customer"] : body.accountTypes;
   if (
+    !Array.isArray(requestedAccountTypes) ||
+    requestedAccountTypes.length < 1 ||
+    requestedAccountTypes.length > accountTypes.length ||
+    requestedAccountTypes.some((type) => typeof type !== "string" || !accountTypes.includes(type as (typeof accountTypes)[number])) ||
+    new Set(requestedAccountTypes).size !== requestedAccountTypes.length ||
     name.length < 1 ||
     name.length > 120 ||
     email.length > 254 ||
@@ -113,6 +120,7 @@ export async function POST(request: Request) {
       email,
       name,
       role: "user",
+      accountTypes: requestedAccountTypes,
       passwordHash,
       status: "active",
       createdAt: now,
