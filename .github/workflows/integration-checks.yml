@@ -1,0 +1,41 @@
+name: QUALITET integration checks (no deploy)
+on:
+  push:
+    branches: [integration/qualitet-unified]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [apps/henryk-command-center-next, apps/shop-qualitetmarket, backend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --include=dev
+      - if: matrix.app != 'backend'
+        run: npm run lint
+      - if: matrix.app != 'backend'
+        run: npm run typecheck
+      - run: npm run build
+      - run: npm test --if-present
+  market:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          test -s apps/qualitet-market/index.html
+          test -s apps/qualitet-market/css/style.css
+          node --check apps/qualitet-market/js/catalog.js
+          node --check apps/qualitet-market/js/contact.js
