@@ -81,8 +81,10 @@ export async function POST(request: Request) {
 
   const name = body.name.trim();
   const email = body.email.trim().toLowerCase();
+  const referralCode = body.referralCode;
   const requestedAccountTypes = body.accountTypes === undefined ? ["customer"] : body.accountTypes;
   if (
+    (referralCode !== undefined && (typeof referralCode !== "string" || !/^(?:[a-fA-F0-9]{8}|[a-fA-F0-9]{12})$/.test(referralCode))) ||
     !Array.isArray(requestedAccountTypes) ||
     requestedAccountTypes.length < 1 ||
     requestedAccountTypes.length > accountTypes.length ||
@@ -114,6 +116,13 @@ export async function POST(request: Request) {
       );
     }
 
+    let referredByPartnerId: string | undefined;
+    if (typeof referralCode === "string") {
+      const partners = await getCollection("partners");
+      const matches = await partners.find({ referralCode: { $in: [...new Set([referralCode, referralCode.toUpperCase(), referralCode.toLowerCase()])] }, status: "active" }, { projection: { _id: 1 } }).limit(2).toArray();
+      if (matches.length !== 1) return NextResponse.json({ error: "Kod polecający jest nieaktywny lub nieprawidłowy." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+      referredByPartnerId = String(matches[0]._id);
+    }
     const now = new Date();
     const passwordHash = await hashPassword(body.password);
     const result = await users.insertOne({
@@ -121,6 +130,7 @@ export async function POST(request: Request) {
       name,
       role: "user",
       accountTypes: requestedAccountTypes,
+      ...(referredByPartnerId ? { referredByPartnerId } : {}),
       passwordHash,
       status: "active",
       createdAt: now,
