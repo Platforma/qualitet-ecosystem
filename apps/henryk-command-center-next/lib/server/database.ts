@@ -9,6 +9,8 @@ const collectionValidators: Record<string, Document> = {
       email: { bsonType: "string" },
       name: { bsonType: "string" },
       role: { enum: ["owner", "admin", "user"] },
+      accountTypes: { bsonType: "array", uniqueItems: true, minItems: 1, items: { enum: ["customer", "company", "store", "wholesaler", "service_provider", "partner", "advertiser"] } },
+      referredByPartnerId: { bsonType: "string" },
       passwordHash: { bsonType: "string" },
       status: { enum: ["active", "disabled"] },
       createdAt: { bsonType: "date" },
