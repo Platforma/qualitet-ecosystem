@@ -1130,3 +1130,23 @@ a {
   color: var(--shop-muted, #5f6b7a);
   font-size: 0.9rem;
 }
+/* AURA shared palette: navy, cyan, emerald, violet, rose; gold only for brand */
+:root{color-scheme:dark;background:#090e1b;color:#e2e8f0}
+body,.shop-page,.shop-landing,.shop-public-store,.shop-login-page{background:#090e1b;color:#e2e8f0}
+.shop-header,.shop-landing-header,.shop-public-header,.shop-login-card,.shop-feature-card,.shop-step,.shop-stat-card,.shop-preview-window,.shop-preview-main,.shop-preview-sidebar,.shop-preview-stats>div,.shop-preview-list,.shop-public-banner,.shop-public-footer,.shop-landing-footer,.shop-card,.shop-panel{background:#111c30;color:#e2e8f0;border-color:#334b68}
+.shop-brand,.shop-landing a,.shop-public-store a,a{color:#67e8f9}
+.shop-brand-mark,.shop-landing-header .shop-brand-mark{background:#18263c;color:#f5d477;border:1px solid #d4af37}
+h1,h2,h3,.shop-hero h1,.shop-hero h1 span,.shop-landing-section-heading h2{color:#67e8f9}
+.shop-hero-description,.shop-hero-note p,.shop-step p,.shop-login-card>p,.shop-landing-section-heading>p:last-child,.shop-brand small,.field small,.field-hint,.shop-preview-caption,.shop-landing-footer p{color:#b9c9df}
+.button,.shop-nav-link,.shop-landing-login{background:#18263c;color:#e2e8f0;border-color:#42617d}
+.button-primary,.shop-landing-primary{background:#064e3b;color:#ecfdf5;border:1px solid #34d399}
+.button-primary:hover:not(:disabled),.shop-landing-primary:hover:not(:disabled){background:#065f46;color:#fff}
+.button-danger{background:#881337;color:#fff;border-color:#fb7185}
+.shop-feature-card:nth-child(4n+1),.shop-stat-card:nth-child(4n+1){border-color:#22d3ee}
+.shop-feature-card:nth-child(4n+2),.shop-stat-card:nth-child(4n+2){border-color:#34d399}
+.shop-feature-card:nth-child(4n+3),.shop-stat-card:nth-child(4n+3){border-color:#a78bfa}
+.shop-feature-card:nth-child(4n+4),.shop-stat-card:nth-child(4n+4){border-color:#f472b6}
+input,select,textarea,.shop-table th,.shop-table td{background:#18263c;color:#e2e8f0;border-color:#42617d}
+.shop-preview-topbar,.shop-hero-note,.shop-preview-list-item,.shop-preview-list-heading{background:#18263c;color:#e2e8f0;border-color:#334b68}
+.shop-preview-title-row strong,.shop-preview-stats strong,.shop-preview-list-item strong,.shop-hero-note strong{color:#e2e8f0}
+.shop-landing-eyebrow,.shop-preview-kicker,.shop-preview-status{color:#34d399}
