@@ -1,0 +1,8 @@
+QM Quality Shop - wymagania OWNER
+Dostawcy: fabryki, hurtownie, producenci, dropshipping.
+Import linkow XML CSV API i plikow; zgoda dostawcy.
+Automatyczne kategorie, podkategorie, kolory, ikony, opisy i filtry.
+Synchronizacja cen i stanow; duplikaty; kontrola bezpieczenstwa.
+Po weryfikacji dostawcy automatyczna publikacja poprawnych ofert.
+OWNER: dostawcy, importy, bledy, szkice, publikacje, prowizje, przychody, reklamy i historia.
+STATUS: wymagania; lokalny import JSON w trakcie weryfikacji; brak produkcyjnej automatyzacji.
