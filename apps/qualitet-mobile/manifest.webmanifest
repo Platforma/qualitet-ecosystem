@@ -1,0 +1,18 @@
+{
+    "background_color":  "#090E1B",
+    "short_name":  "QualitetMarket",
+    "icons":  [
+                  {
+                      "purpose":  "any",
+                      "type":  "image/svg+xml",
+                      "sizes":  "any",
+                      "src":  "QM-PIECZEC.svg"
+                  }
+              ],
+    "lang":  "pl",
+    "theme_color":  "#090E1B",
+    "display":  "standalone",
+    "name":  "QualitetMarket AURA WORLD EDITION",
+    "scope":  "./",
+    "start_url":  "./"
+}

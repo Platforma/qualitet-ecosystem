@@ -1,0 +1,91 @@
+{
+    "surface":  "#111C30",
+    "name":  "QUALITET AURA WORLD EDITION",
+    "background":  "#090E1B",
+    "layout":  "left navigation, central workspace, right contextual tools",
+    "features":  [
+                     "compact footer",
+                     "floating quick actions",
+                     "reduced motion support",
+                     "responsive layout",
+                     "shared navigation",
+                     "honest integration status"
+                 ],
+    "apps":  [
+                 {
+                     "modules":  [
+                                     "Ogłoszenia",
+                                     "Firmy",
+                                     "Usługi",
+                                     "Partnerzy"
+                                 ],
+                     "color":  "#22D3EE",
+                     "name":  "QualitetMarket"
+                 },
+                 {
+                     "color":  "#34D399",
+                     "name":  "QUALITET SHOP",
+                     "file":  "SHOP-AURA.html"
+                 },
+                 {
+                     "color":  "#A78BFA",
+                     "name":  "QUALITET TV",
+                     "file":  "TV-MEDIA.html"
+                 },
+                 {
+                     "modules":  [
+                                     "Asystent",
+                                     "Zadania",
+                                     "Kreator",
+                                     "Historia"
+                                 ],
+                     "color":  "#818CF8",
+                     "name":  "HENRYK AI"
+                 },
+                 {
+                     "modules":  [
+                                     "Raporty",
+                                     "Bezpieczeństwo",
+                                     "Zarządzanie"
+                                 ],
+                     "color":  "#FBBF24",
+                     "name":  "QUALITET OWNER"
+                 },
+                 {
+                     "modules":  [
+                                     "Profil",
+                                     "Sesje",
+                                     "2FA"
+                                 ],
+                     "color":  "#38BDF8",
+                     "name":  "QUALITET ID"
+                 },
+                 {
+                     "modules":  [
+                                     "Kontakty",
+                                     "Leady",
+                                     "Zadania"
+                                 ],
+                     "color":  "#FB7185",
+                     "name":  "QUALITET CRM"
+                 },
+                 {
+                     "modules":  [
+                                     "Dostawcy",
+                                     "Współpraca",
+                                     "Reklamodawcy"
+                                 ],
+                     "color":  "#2DD4BF",
+                     "name":  "QUALITET PARTNER"
+                 },
+                 {
+                     "modules":  [
+                                     "Aplikacje",
+                                     "Status",
+                                     "Narzędzia"
+                                 ],
+                     "color":  "#C084FC",
+                     "name":  "QUALITET OS"
+                 }
+             ]
+}
