@@ -7,7 +7,9 @@ export function oidcConfig() {
  const redirectUri=process.env.QUALITET_OIDC_REDIRECT_URI;
  const subject=process.env.QUALITET_OIDC_OWNER_SUB;
  if(process.env.QUALITET_OIDC_ENABLED!=="true"||!issuer||!clientId||!clientSecret||!redirectUri||!subject||!issuer.startsWith("https://")||!redirectUri.startsWith("https://"))throw Error("OIDC not configured");
- return {issuer,clientId,clientSecret,redirectUri,subject};
+ const requiredAcr=process.env.OWNER_MFA_REQUIRED==="true"?process.env.QUALITET_OIDC_MFA_ACR?.trim():undefined;
+ if(process.env.OWNER_MFA_REQUIRED==="true"&&(!requiredAcr||/\s/.test(requiredAcr)))throw Error("OIDC MFA assurance not configured");
+ return {issuer,clientId,clientSecret,redirectUri,subject,requiredAcr};
 }
 export function newFlow(){
  const state=randomBytes(32).toString("base64url"),nonce=randomBytes(32).toString("base64url"),verifier=randomBytes(32).toString("base64url");
@@ -40,5 +42,6 @@ export async function redeem(code:string,verifier:string,nonce:string){
  const claims=JSON.parse(Buffer.from(p,"base64url").toString());
  const now=Math.floor(Date.now()/1000);
  if(claims.iss!==c.issuer||claims.sub!==c.subject||!(claims.aud===c.clientId||(Array.isArray(claims.aud)&&claims.aud.length===1&&claims.aud[0]===c.clientId))||claims.nonce!==nonce||typeof claims.exp!=="number"||claims.exp<=now||typeof claims.iat!=="number"||claims.iat>now+60||claims.iat<now-600||(claims.azp!==undefined&&claims.azp!==c.clientId)||claims.email_verified!==true||claims.email!=="kontakt@qualitet-market.com")throw Error("Invalid owner claims");
+ if(c.requiredAcr&&claims.acr!==c.requiredAcr)throw Error("Insufficient owner authentication assurance");
  return claims;
 }
