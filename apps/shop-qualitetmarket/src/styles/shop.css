@@ -1150,3 +1150,12 @@ input,select,textarea,.shop-table th,.shop-table td{background:#18263c;color:#e2
 .shop-preview-topbar,.shop-hero-note,.shop-preview-list-item,.shop-preview-list-heading{background:#18263c;color:#e2e8f0;border-color:#334b68}
 .shop-preview-title-row strong,.shop-preview-stats strong,.shop-preview-list-item strong,.shop-hero-note strong{color:#e2e8f0}
 .shop-landing-eyebrow,.shop-preview-kicker,.shop-preview-status{color:#34d399}
+/* AURA motion and keyboard navigation */
+@keyframes auraEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes auraGlow{0%,100%{filter:drop-shadow(0 0 2px #d4af3744)}50%{filter:drop-shadow(0 0 9px #d4af3777)}}
+.one .hero,.one .modules,.shop-workspace,.shop-login-card{animation:auraEnter .35s ease-out both}
+.one .brand img{animation:auraGlow 5s ease-in-out infinite}
+.one a,.button,.shop-nav-link,.shop-feature-card,.shop-stat-card{transition:transform .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+.one .tile:hover,.one .auraAds a:hover,.shop-feature-card:hover{transform:translateY(-3px);box-shadow:0 6px 20px #22d3ee22}
+a:focus-visible,button:focus-visible{outline:2px solid #67e8f9;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.one *,.shop-page *,.shop-login-page *{animation:none!important;transition:none!important}}
