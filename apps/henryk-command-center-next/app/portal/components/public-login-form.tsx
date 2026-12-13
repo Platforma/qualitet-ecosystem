@@ -21,6 +21,7 @@ export default function PublicLoginForm() {
         body: JSON.stringify({
           email: formData.get("email"),
           password: formData.get("password"),
+          otp: formData.get("otp"),
         }),
       });
       const result: unknown = await response.json();
@@ -71,6 +72,7 @@ export default function PublicLoginForm() {
           type="password"
         />
       </label>
+      <label>Kod 2FA (jesli wymagany)<input name="otp" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} /></label>
       {error && (
         <p aria-live="assertive" className="portal-form-message" role="alert">
           {error}

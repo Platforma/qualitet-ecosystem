@@ -46,10 +46,8 @@ function getConfigurationDiagnostics() {
 }
 
 function safeErrorResponse(diagnostics = getConfigurationDiagnostics()) {
-  const message =
-    diagnostics.length > 0
-      ? `Konfiguracja serwera wymaga uwagi:\n${diagnostics.join("\n")}`
-      : "Konfiguracja serwera jest niekompletna. Sprawdź ustawienia MongoDB i sesji.";
+  if (diagnostics.length) console.warn("Authentication configuration:", diagnostics.join("; "));
+  const message = "Usluga logowania jest chwilowo niedostepna.";
   return NextResponse.json(
     { error: message },
     { status: 503, headers: { "Cache-Control": "no-store" } },
