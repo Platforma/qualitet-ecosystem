@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://qualitet-premium-launch.onrender.com/sitemap.xml
